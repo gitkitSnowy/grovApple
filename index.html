@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Apple Farm Simulator 🍎</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            user-select: none;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        :root {
+            --primary: #27AE60;
+            --primary-light: #6FCF97;
+            --primary-dark: #219653;
+            --secondary: #F2C94C;
+            --accent: #2D9CDB;
+            --danger: #EB5757;
+            --text: #2C3E50;
+            --text-light: #7F8C8D;
+            --bg: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --border: #E8E8E8;
+            --shadow: rgba(0, 0, 0, 0.05);
+        }
+
+        /* Темная тема */
+        .dark-theme {
+            --primary: #6FCF97;
+            --primary-light: #27AE60;
+            --primary-dark: #219653;
+            --secondary: #F2C94C;
+            --accent: #56CCF2;
+            --danger: #FF6B6B;
+            --text: #E0E0E0;
+            --text-light: #B0B0B0;
+            --bg: #121212;
+            --card-bg: #1E1E1E;
+            --border: #333333;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+
+        /* Верхняя панель */
+        .top-bar {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px var(--shadow);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            padding: 8px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--primary);
+        }
+
+        .stat-icon {
+            font-size: 20px;
+        }
+
+        /* Переключатель темы */
+        .theme-toggle {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* Контейнер контента */
+        .content-container {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Игровая зона - САД */
+        .game-area {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), transparent);
+        }
+
+        /* САД с деревьями */
+        .garden {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+            min-height: 300px;
+        }
+
+        .tree-slot {
+            background: var(--bg);
+            border-radius: 15px;
+            border: 2px dashed var(--border);
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .tree-slot:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .tree {
+            background: linear-gradient(135deg, var(--card-bg), var(--bg));
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid var(--primary);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .tree:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px var(--shadow);
+        }
+
+        .tree-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .tree-icon {
+            font-size: 40px;
+            transition: all 0.3s;
+        }
+
+        .tree-apples {
+            background: var(--danger);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .tree-info {
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        .tree-name {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .tree-growth {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .tree-water {
+            font-size: 12px;
+            color: var(--accent);
+            margin-top: 2px;
+        }
+
+        /* Прогресс бар для дерева */
+        .tree-progress {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .tree-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 3px;
+        }
+
+        /* Кнопки действий */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, var(--accent), #56CCF2);
+        }
+
+        /* Магазин */
+        .shop-items {
+            display: grid;
+            gap: 15px;
+        }
+
+        .shop-item {
+            background: var(--bg);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .shop-item:hover {
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .item-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .item-desc {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .item-price {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        /* Профиль */
+        .user-info {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        /* Нижнее меню */
+        .bottom-menu {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 10px;
+            border-top: 1px solid var(--border);
+            z-index: 100;
+            max-width: 500px;
+            margin: 0 auto;
+            box-shadow: 0 -2px 10px var(--shadow);
+        }
+
+        .menu-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            flex: 1;
+            text-align: center;
+            max-width: 100px;
+        }
+
+        .menu-item:hover {
+            background: var(--bg);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+        }
+
+        .menu-icon {
+            font-size: 24px;
+        }
+
+        .menu-text {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            color: var(--text);
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px var(--shadow);
+            border-left: 4px solid var(--primary);
+            display: none;
+            z-index: 1000;
+            max-width: 300px;
+            animation: slideIn 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Админ панель */
+        .admin-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            color: var(--text);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px var(--shadow);
+            z-index: 10000;
+            display: none;
+            width: 90%;
+            max-width: 400px;
+            border: 2px solid var(--primary);
+        }
+
+        .admin-input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: var(--bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .admin-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .admin-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px 0;
+            transition: all 0.3s;
+        }
+
+        .admin-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .admin-btn.danger {
+            background: var(--danger);
+        }
+
+        /* Секции контента */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Текст при пустом саде */
+        .empty-garden {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-garden .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Адаптив */
+        @media (max-width: 500px) {
+            .content-container {
+                padding: 15px;
+            }
+            
+            .garden {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .bottom-menu {
+                padding: 12px 5px;
+            }
+            
+            .menu-text {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Верхняя панель -->
+    <div class="top-bar">
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-icon">💰</span>
+                <span class="stat-value" id="money">100</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-icon">🍎</span>
+                <span class="stat-value" id="apples">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-icon">🌳</span>
+                <span class="stat-value" id="trees">1</span>
+            </div>
+        </div>
+        <div class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+            🌙
+        </div>
+    </div>
+
+    <!-- Контент -->
+    <div class="content-container">
+        <!-- Игра -->
+        <div class="content-section active" id="game-section">
+            <div class="game-area">
+                <div class="section-title">
+                    <span>🌳</span>
+                    <span>Мой сад</span>
+                </div>
+                <div class="garden" id="garden">
+                    <!-- Деревья будут здесь -->
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="collectAllApples()">
+                        <span>🍎</span>
+                        Собрать все яблоки
+                    </button>
+                    <button class="action-btn secondary" onclick="sellAllApples()">
+                        <span>💰</span>
+                        Продать яблоки
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Магазин -->
+        <div class="content-section" id="shop-section">
+            <div class="game-area">
+                <div class="section-title">
+                    <span>🛒</span>
+                    <span>Магазин</span>
+                </div>
+                <div class="shop-items">
+                    <div class="shop-item" onclick="buyItem('tree')">
+                        <div class="item-icon">🌳</div>
+                        <div class="item-info">
+                            <div class="item-name">Яблоня</div>
+                            <div class="item-desc">Производит 3-5 яблок в день</div>
+                            <div class="item-price">50 монет</div>
+                        </div>
+                    </div>
+                    <div class="shop-item" onclick="buyItem('watering')">
+                        <div class="item-icon">🚰</div>
+                        <div class="item-info">
+                            <div class="item-name">Лейка</div>
+                            <div class="item-desc">+50% к скорости роста</div>
+                            <div class="item-price">200 монет</div>
+                        </div>
+                    </div>
+                    <div class="shop-item" onclick="buyItem('fertilizer')">
+                        <div class="item-icon">🧪</div>
+                        <div class="item-info">
+                            <div class="item-name">Удобрение</div>
+                            <div class="item-desc">Защита от гниения на 24ч</div>
+                            <div class="item-price">100 монет</div>
+                        </div>
+                    </div>
+                    <div class="shop-item" onclick="buyItem('autowater')">
+                        <div class="item-icon">💧</div>
+                        <div class="item-info">
+                            <div class="item-name">Автополив</div>
+                            <div class="item-desc">Автоматический полив</div>
+                            <div class="item-price">1000 монет</div>
+                        </div>
+                    </div>
+                    <div class="shop-item" onclick="buyItem('worker')">
+                        <div class="item-icon">👷</div>
+                        <div class="item-info">
+                            <div class="item-name">Работник</div>
+                            <div class="item-desc">Автосбор яблок</div>
+                            <div class="item-price">2000 монет</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Профиль -->
+        <div class="content-section" id="profile-section">
+            <div class="game-area">
+                <div class="user-info">
+                    <div class="avatar">👨‍🌾</div>
+                    <div class="user-name" id="userName">Фермер</div>
+                    <div class="user-level">Уровень: <span id="userLevel">1</span></div>
+                </div>
+                
+                <div style="margin: 20px 0;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>Опыт:</span>
+                        <span id="xpText">0/100</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="levelProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="section-title">
+                    <span>📊</span>
+                    <span>Статистика</span>
+                </div>
+                
+                <div style="display: grid; gap: 15px; margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Всего собрано яблок:</span>
+                        <span id="totalApples">0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Всего продано яблок:</span>
+                        <span id="totalSold">0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Всего заработано:</span>
+                        <span id="totalIncome">0 монет</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Время игры:</span>
+                        <span id="playTime">0ч 0м</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Деревьев посажено:</span>
+                        <span id="treesPlanted">1</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Настройки -->
+        <div class="content-section" id="settings-section">
+            <div class="game-area">
+                <div class="section-title">
+                    <span>⚙️</span>
+                    <span>Настройки</span>
+                </div>
+                
+                <div style="display: grid; gap: 20px;">
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 10px;">Тема</div>
+                        <button class="action-btn" onclick="toggleTheme()" style="width: 100%;">
+                            <span id="themeIcon">🌙</span>
+                            <span id="themeText">Темная тема</span>
+                        </button>
+                    </div>
+                    
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 10px;">Игра</div>
+                        <div style="display: grid; gap: 10px;">
+                            <button class="action-btn secondary" onclick="showAdminPanel()">
+                                <span>👑</span>
+                                Админ панель
+                            </button>
+                            <button class="action-btn" onclick="saveGame()">
+                                <span>💾</span>
+                                Сохранить игру
+                            </button>
+                            <button class="admin-btn danger" onclick="resetGame()">
+                                <span>🔄</span>
+                                Сбросить игру
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 10px;">О игре</div>
+                        <div style="background: var(--bg); padding: 15px; border-radius: 10px; font-size: 14px;">
+                            <div style="margin-bottom: 10px;">🍎 Apple Farm Simulator</div>
+                            <div style="color: var(--text-light);">Версия 1.0.0</div>
+                            <div style="color: var(--text-light); margin-top: 5px;">Выращивайте яблоки и развивайте свою ферму!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Нижнее меню -->
+    <div class="bottom-menu">
+        <div class="menu-item active" onclick="showSection('game')">
+            <div class="menu-icon">🌳</div>
+            <div class="menu-text">Сад</div>
+        </div>
+        <div class="menu-item" onclick="showSection('shop')">
+            <div class="menu-icon">🛒</div>
+            <div class="menu-text">Магазин</div>
+        </div>
+        <div class="menu-item" onclick="showSection('profile')">
+            <div class="menu-icon">👤</div>
+            <div class="menu-text">Профиль</div>
+        </div>
+        <div class="menu-item" onclick="showSection('settings')">
+            <div class="menu-icon">⚙️</div>
+            <div class="menu-text">Настройки</div>
+        </div>
+    </div>
+
+    <!-- Уведомление -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Админ панель -->
+    <div class="admin-panel" id="adminPanel">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div style="font-size: 32px; color: var(--primary);">👑</div>
+            <div style="font-size: 24px; font-weight: bold; color: var(--text);">Админ панель</div>
+        </div>
+        
+        <input type="password" class="admin-input" id="adminPassword" placeholder="Введите пароль" 
+               onkeypress="if(event.key=='Enter') checkAdminPassword()">
+        
+        <div id="adminContent" style="display: none;">
+            <input type="number" class="admin-input" id="addMoney" placeholder="Количество монет">
+            <button class="admin-btn" onclick="addMoneyAdmin()">💰 Добавить деньги</button>
+            
+            <input type="number" class="admin-input" id="addApples" placeholder="Количество яблок">
+            <button class="admin-btn" onclick="addApplesAdmin()">🍎 Добавить яблоки</button>
+            
+            <input type="number" class="admin-input" id="addTrees" placeholder="Количество деревьев">
+            <button class="admin-btn" onclick="addTreesAdmin()">🌳 Добавить деревья</button>
+            
+            <textarea class="admin-input" id="adminMessage" placeholder="Сообщение для бота..." rows="3"></textarea>
+            <button class="admin-btn" onclick="sendToBot()">🤖 Отправить боту</button>
+            
+            <button class="admin-btn danger" onclick="closeAdmin()">❌ Закрыть</button>
+        </div>
+        
+        <button class="admin-btn" onclick="closeAdmin()" style="margin-top: 10px; background: var(--border); color: var(--text);">Отмена</button>
+    </div>
+
+    <script>
+        // ========== ДАННЫЕ ИГРЫ ==========
+        let gameData = {
+            money: 100,
+            apples: 0,
+            trees: 1, // ИЗМЕНЕНО: начинаем с 1 дерева
+            wateringCans: 0,
+            fertilizers: 0,
+            autoWaters: 0,
+            workers: 0,
+            totalApplesCollected: 0,
+            totalApplesSold: 0,
+            totalIncome: 0,
+            playTime: 0,
+            level: 1,
+            xp: 0,
+            treesData: [],
+            treesPlanted: 1, // ИЗМЕНЕНО: посажено 1 дерево
+            darkTheme: false
+        };
+
+        let currentSection = 'game';
+        let adminPassword = "27172930";
+        const botToken = "7614760495:AAEtZHhbDmN8w2zD6KOmrepK2WUUD23SnDs";
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        function init() {
+            loadGame();
+            updateTheme();
+            updateUI();
+            renderTrees();
+            updatePlayTime();
+            startGameLoop();
+        }
+
+        function renderTrees() {
+            const garden = document.getElementById('garden');
+            garden.innerHTML = '';
+            
+            // Если нет деревьев
+            if (!gameData.treesData || gameData.treesData.length === 0) {
+                garden.innerHTML = `
+                    <div class="empty-garden">
+                        <div class="icon">🌱</div>
+                        <div>Сад пустой!</div>
+                        <div style="font-size: 12px; margin-top: 10px;">Купите деревья в магазине</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Отрисовываем деревья
+            gameData.treesData.forEach((tree, index) => {
+                // Проверяем что tree - это объект, а не строка
+                if (typeof tree !== 'object' || tree === null) {
+                    // Если это не объект, создаем новый
+                    gameData.treesData[index] = createNewTree(index);
+                    tree = gameData.treesData[index];
+                }
+                
+                const treeDiv = document.createElement('div');
+                treeDiv.className = 'tree';
+                treeDiv.onclick = () => collectTreeApples(index);
+                
+                // Иконка в зависимости от состояния
+                let treeIcon = '🌳';
+                if (tree.growth >= 80) treeIcon = '🌳🍎';
+                else if (tree.growth >= 50) treeIcon = '🌳✨';
+                else treeIcon = '🌱';
+                
+                // Цвет текста роста
+                let growthColor = 'var(--text-light)';
+                if (tree.growth >= 80) growthColor = 'var(--primary)';
+                else if (tree.growth >= 50) growthColor = 'var(--accent)';
+                
+                // Яблоки (защита от undefined)
+                const applesCount = tree.apples || 0;
+                
+                treeDiv.innerHTML = `
+                    <div class="tree-header">
+                        <div class="tree-icon">${treeIcon}</div>
+                        ${applesCount > 0 ? `<div class="tree-apples">${applesCount}</div>` : ''}
+                    </div>
+                    <div class="tree-info">
+                        <div class="tree-name">Яблоня #${index + 1}</div>
+                        <div class="tree-growth" style="color: ${growthColor}">
+                            Рост: ${Math.round(tree.growth || 0)}%
+                        </div>
+                        <div class="tree-water" style="color: ${tree.watered ? 'var(--accent)' : 'var(--text-light)'}">
+                            ${tree.watered ? '💧 Полито' : '💧 Нужен полив'}
+                        </div>
+                    </div>
+                    <div class="tree-progress">
+                        <div class="tree-progress-fill" style="width: ${(tree.growth || 0)}%"></div>
+                    </div>
+                `;
+                
+                garden.appendChild(treeDiv);
+            });
+            
+            // Добавляем пустые слоты если места еще есть
+            const totalSlots = 9; // Максимум 3x3
+            if (gameData.treesData.length < totalSlots) {
+                for (let i = gameData.treesData.length; i < totalSlots; i++) {
+                    const emptySlot = document.createElement('div');
+                    emptySlot.className = 'tree-slot';
+                    emptySlot.innerHTML = '+ Купить дерево';
+                    emptySlot.onclick = () => {
+                        if (gameData.money >= 50) {
+                            buyItem('tree');
+                        } else {
+                            showNotification('Недостаточно денег для покупки дерева!');
+                        }
+                    };
+                    garden.appendChild(emptySlot);
+                }
+            }
+        }
+
+        // Функция создания нового дерева
+        function createNewTree(id) {
+            return {
+                id: id,
+                apples: 2,
+                watered: false,
+                growth: 50,
+                lastWatered: 0,
+                fertilized: false
+            };
+        }
+
+        // ========== ИГРОВЫЕ ФУНКЦИИ ==========
+        function collectTreeApples(treeIndex) {
+            // Проверяем что tree существует и это объект
+            if (!gameData.treesData[treeIndex] || typeof gameData.treesData[treeIndex] !== 'object') {
+                gameData.treesData[treeIndex] = createNewTree(treeIndex);
+            }
+            
+            const tree = gameData.treesData[treeIndex];
+            const applesCount = tree.apples || 0;
+            
+            if (applesCount > 0) {
+                const collected = applesCount;
+                gameData.apples += collected;
+                gameData.totalApplesCollected += collected;
+                gameData.xp += collected * 2; // Опыт за сбор
+                tree.apples = 0;
+                
+                showNotification(`Собрано ${collected} яблок! +${collected * 2} опыта 🍎`);
+                updateUI();
+                renderTrees();
+                checkLevelUp();
+                saveGame();
+            } else if (tree.growth >= 80) {
+                showNotification('Дерево еще не дало яблоки!');
+            } else {
+                showNotification('Дерево еще растет...');
+            }
+        }
+
+        function collectAllApples() {
+            let totalCollected = 0;
+            let totalXP = 0;
+            
+            gameData.treesData.forEach((tree, index) => {
+                // Проверяем что tree - это объект
+                if (!tree || typeof tree !== 'object') {
+                    gameData.treesData[index] = createNewTree(index);
+                    tree = gameData.treesData[index];
+                }
+                
+                const applesCount = tree.apples || 0;
+                totalCollected += applesCount;
+                totalXP += applesCount * 2;
+                tree.apples = 0;
+            });
+            
+            if (totalCollected > 0) {
+                gameData.apples += totalCollected;
+                gameData.totalApplesCollected += totalCollected;
+                gameData.xp += totalXP;
+                
+                showNotification(`Собрано ${totalCollected} яблок! +${totalXP} опыта 🍎`);
+                updateUI();
+                renderTrees();
+                checkLevelUp();
+                saveGame();
+            } else {
+                showNotification('Нет яблок для сбора!');
+            }
+        }
+
+        function sellAllApples() {
+            if (gameData.apples === 0) {
+                showNotification('Нет яблок для продажи!');
+                return;
+            }
+            
+            const earnings = gameData.apples * 5;
+            gameData.money += earnings;
+            gameData.totalIncome += earnings;
+            gameData.totalApplesSold += gameData.apples;
+            gameData.xp += gameData.apples; // Опыт за продажу
+            
+            showNotification(`Продано ${gameData.apples} яблок за ${earnings} монет! +${gameData.apples} опыта 💰`);
+            gameData.apples = 0;
+            updateUI();
+            checkLevelUp();
+            saveGame();
+        }
+
+        // ========== МАГАЗИН ==========
+        function buyItem(item) {
+            let price = 0;
+            let message = '';
+            
+            switch(item) {
+                case 'tree':
+                    price = 50;
+                    if (gameData.treesData.length >= 9) {
+                        showNotification('Максимум 9 деревьев в саду!');
+                        return;
+                    }
+                    if (gameData.money >= price) {
+                        gameData.money -= price;
+                        gameData.trees++;
+                        gameData.treesPlanted++;
+                        gameData.treesData.push(createNewTree(gameData.treesData.length));
+                        message = 'Куплена новая яблоня! 🌳';
+                    }
+                    break;
+                    
+                case 'watering':
+                    price = 200;
+                    if (gameData.money >= price) {
+                        gameData.money -= price;
+                        gameData.wateringCans++;
+                        message = 'Куплена лейка! 🚰';
+                    }
+                    break;
+                    
+                case 'fertilizer':
+                    price = 100;
+                    if (gameData.money >= price) {
+                        gameData.money -= price;
+                        gameData.fertilizers++;
+                        // Применяем удобрение ко всем деревьям
+                        gameData.treesData.forEach((tree, index) => {
+                            if (!tree || typeof tree !== 'object') {
+                                gameData.treesData[index] = createNewTree(index);
+                                tree = gameData.treesData[index];
+                            }
+                            tree.fertilized = true;
+                            tree.growth = Math.min(100, (tree.growth || 0) + 20);
+                        });
+                        message = 'Удобрение применено! 🧪';
+                    }
+                    break;
+                    
+                case 'autowater':
+                    price = 1000;
+                    if (gameData.money >= price) {
+                        gameData.money -= price;
+                        gameData.autoWaters++;
+                        message = 'Куплен автополив! 💧';
+                    }
+                    break;
+                    
+                case 'worker':
+                    price = 2000;
+                    if (gameData.money >= price) {
+                        gameData.money -= price;
+                        gameData.workers++;
+                        message = 'Нанят работник! 👷';
+                    }
+                    break;
+            }
+            
+            if (price > 0) {
+                if (gameData.money >= price) {
+                    gameData.xp += Math.floor(price / 10); // Опыт за покупку
+                    showNotification(message + ` +${Math.floor(price/10)} опыта`);
+                    updateUI();
+                    renderTrees();
+                    checkLevelUp();
+                    saveGame();
+                } else {
+                    showNotification(`Недостаточно денег! Нужно ${price} монет`);
+                }
+            }
+        }
+
+        // ========== ИГРОВОЙ ЦИКЛ ==========
+        function startGameLoop() {
+            setInterval(() => {
+                // Рост деревьев
+                gameData.treesData.forEach((tree, index) => {
+                    // Проверяем что tree - это объект
+                    if (!tree || typeof tree !== 'object') {
+                        gameData.treesData[index] = createNewTree(index);
+                        tree = gameData.treesData[index];
+                    }
+                    
+                    if (tree.growth < 100) {
+                        let growthRate = 1;
+                        if (tree.watered) growthRate *= 1.5;
+                        if (tree.fertilized) growthRate *= 1.3;
+                        if (gameData.autoWaters > 0) growthRate *= 1.2;
+                        
+                        tree.growth = Math.min(100, (tree.growth || 0) + growthRate);
+                        
+                        // Сброс полива через время
+                        if (tree.watered && Date.now() - tree.lastWatered > 30000) {
+                            tree.watered = false;
+                        }
+                    }
+                    
+                    // Создание яблок
+                    if (tree.growth >= 80 && (tree.apples || 0) < 5) {
+                        const appleChance = 0.1; // 10% шанс в секунду
+                        if (Math.random() < appleChance) {
+                            tree.apples = (tree.apples || 0) + 1;
+                        }
+                    }
+                    
+                    // Гниение (если нет удобрения)
+                    if (!tree.fertilized && (tree.apples || 0) > 0 && Math.random() < 0.01) {
+                        tree.apples = Math.max(0, (tree.apples || 0) - 1);
+                        // showNotification('Одно яблоко сгнило! 🍂');
+                    }
+                });
+                
+                // Автополив
+                if (gameData.autoWaters > 0) {
+                    gameData.treesData.forEach((tree, index) => {
+                        if (!tree || typeof tree !== 'object') {
+                            gameData.treesData[index] = createNewTree(index);
+                            tree = gameData.treesData[index];
+                        }
+                        
+                        if (!tree.watered) {
+                            tree.watered = true;
+                            tree.lastWatered = Date.now();
+                        }
+                    });
+                }
+                
+                // Автосбор работником
+                if (gameData.workers > 0) {
+                    let collected = 0;
+                    gameData.treesData.forEach((tree, index) => {
+                        if (!tree || typeof tree !== 'object') {
+                            gameData.treesData[index] = createNewTree(index);
+                            tree = gameData.treesData[index];
+                        }
+                        
+                        if ((tree.apples || 0) > 0) {
+                            collected += (tree.apples || 0);
+                            tree.apples = 0;
+                        }
+                    });
+                    
+                    if (collected > 0) {
+                        gameData.apples += collected;
+                        gameData.totalApplesCollected += collected;
+                    }
+                }
+                
+                renderTrees();
+                updateUI();
+                saveGame();
+            }, 1000); // Обновляем каждую секунду
+        }
+
+        function checkLevelUp() {
+            while (gameData.xp >= 100) {
+                gameData.level++;
+                gameData.xp -= 100;
+                showNotification(`🎉 Новый уровень: ${gameData.level}!`);
+                // Бонус за уровень
+                gameData.money += gameData.level * 50;
+                saveGame();
+            }
+            updateUI();
+        }
+
+        // ========== ИНТЕРФЕЙС ==========
+        function showSection(section) {
+            // Скрываем все секции
+            document.querySelectorAll('.content-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Убираем активный класс у всех кнопок меню
+            document.querySelectorAll('.menu-item').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Показываем нужную секцию
+            document.getElementById(`${section}-section`).classList.add('active');
+            
+            // Активируем нужную кнопку меню
+            const menuItems = document.querySelectorAll('.menu-item');
+            const sections = ['game', 'shop', 'profile', 'settings'];
+            const index = sections.indexOf(section);
+            if (index !== -1) {
+                menuItems[index].classList.add('active');
+            }
+            
+            currentSection = section;
+        }
+
+        function updateUI() {
+            // Обновляем статистику
+            document.getElementById('money').textContent = gameData.money;
+            document.getElementById('apples').textContent = gameData.apples;
+            document.getElementById('trees').textContent = gameData.trees;
+            
+            // Обновляем профиль
+            document.getElementById('userLevel').textContent = gameData.level;
+            document.getElementById('xpText').textContent = `${Math.round(gameData.xp)}/100`;
+            document.getElementById('levelProgress').style.width = gameData.xp + '%';
+            document.getElementById('totalApples').textContent = gameData.totalApplesCollected;
+            document.getElementById('totalSold').textContent = gameData.totalApplesSold;
+            document.getElementById('totalIncome').textContent = gameData.totalIncome + ' монет';
+            document.getElementById('treesPlanted').textContent = gameData.treesPlanted;
+        }
+
+        function updatePlayTime() {
+            setInterval(() => {
+                gameData.playTime += 1;
+                const hours = Math.floor(gameData.playTime / 60);
+                const minutes = gameData.playTime % 60;
+                document.getElementById('playTime').textContent = `${hours}ч ${minutes}м`;
+                saveGame();
+            }, 60000); // Каждую минуту
+        }
+
+        function showNotification(text) {
+            const notif = document.getElementById('notification');
+            notif.textContent = text;
+            notif.style.display = 'block';
+            
+            setTimeout(() => {
+                notif.style.display = 'none';
+            }, 3000);
+        }
+
+        // ========== ТЕМА ==========
+        function toggleTheme() {
+            gameData.darkTheme = !gameData.darkTheme;
+            updateTheme();
+            saveGame();
+        }
+
+        function updateTheme() {
+            if (gameData.darkTheme) {
+                document.body.classList.add('dark-theme');
+                document.getElementById('themeToggle').innerHTML = '☀️';
+                document.getElementById('themeIcon').textContent = '☀️';
+                document.getElementById('themeText').textContent = 'Светлая тема';
+            } else {
+                document.body.classList.remove('dark-theme');
+                document.getElementById('themeToggle').innerHTML = '🌙';
+                document.getElementById('themeIcon').textContent = '🌙';
+                document.getElementById('themeText').textContent = 'Темная тема';
+            }
+        }
+
+        // ========== АДМИН ПАНЕЛЬ ==========
+        function showAdminPanel() {
+            document.getElementById('adminPanel').style.display = 'block';
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminContent').style.display = 'none';
+        }
+
+        function checkAdminPassword() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === adminPassword) {
+                document.getElementById('adminContent').style.display = 'block';
+                document.getElementById('adminPassword').style.display = 'none';
+            } else {
+                showNotification('Неверный пароль!');
+            }
+        }
+
+        function addMoneyAdmin() {
+            const amount = parseInt(document.getElementById('addMoney').value);
+            if (!isNaN(amount) && amount > 0) {
+                gameData.money += amount;
+                showNotification(`Добавлено ${amount} монет!`);
+                updateUI();
+                document.getElementById('addMoney').value = '';
+                saveGame();
+            }
+        }
+
+        function addApplesAdmin() {
+            const amount = parseInt(document.getElementById('addApples').value);
+            if (!isNaN(amount) && amount > 0) {
+                gameData.apples += amount;
+                showNotification(`Добавлено ${amount} яблок!`);
+                updateUI();
+                document.getElementById('addApples').value = '';
+                saveGame();
+            }
+        }
+
+        function addTreesAdmin() {
+            const amount = parseInt(document.getElementById('addTrees').value);
+            if (!isNaN(amount) && amount > 0) {
+                for (let i = 0; i < amount; i++) {
+                    if (gameData.treesData.length < 9) {
+                        gameData.trees++;
+                        gameData.treesPlanted++;
+                        gameData.treesData.push(createNewTree(gameData.treesData.length));
+                    }
+                }
+                showNotification(`Добавлено ${amount} деревьев!`);
+                updateUI();
+                renderTrees();
+                document.getElementById('addTrees').value = '';
+                saveGame();
+            }
+        }
+
+        async function sendToBot() {
+            const message = document.getElementById('adminMessage').value;
+            if (!message.trim()) {
+                showNotification('Введите сообщение!');
+                return;
+            }
+            
+            // Здесь будет отправка сообщения боту
+            showNotification('Сообщение отправлено боту!');
+            document.getElementById('adminMessage').value = '';
+            saveGame();
+        }
+
+        // ========== ДОПОЛНИТЕЛЬНЫЕ ФУНКЦИИ ==========
+        function resetGame() {
+            if (confirm('Вы уверены? Все данные будут удалены!')) {
+                gameData = {
+                    money: 100,
+                    apples: 0,
+                    trees: 1, // Начинаем с 1 дерева
+                    wateringCans: 0,
+                    fertilizers: 0,
+                    autoWaters: 0,
+                    workers: 0,
+                    totalApplesCollected: 0,
+                    totalApplesSold: 0,
+                    totalIncome: 0,
+                    playTime: 0,
+                    level: 1,
+                    xp: 0,
+                    treesData: [],
+                    treesPlanted: 1,
+                    darkTheme: gameData.darkTheme // Сохраняем тему
+                };
+                
+                // Добавляем начальное дерево
+                gameData.treesData.push(createNewTree(0));
+                
+                localStorage.removeItem('appleFarmGame');
+                init();
+                showNotification('Игра сброшена! Начинаем с 1 дерева!');
+            }
+        }
+
+        function saveGame() {
+            localStorage.setItem('appleFarmGame', JSON.stringify(gameData));
+        }
+
+        function loadGame() {
+            const saved = localStorage.getItem('appleFarmGame');
+            if (saved) {
+                try {
+                    const loadedData = JSON.parse(saved);
+                    gameData = { ...gameData, ...loadedData };
+                    
+                    // Гарантируем что treesData существует и содержит объекты
+                    if (!gameData.treesData || !Array.isArray(gameData.treesData)) {
+                        gameData.treesData = [];
+                    }
+                    
+                    // Преобразуем все элементы в объекты
+                    gameData.treesData = gameData.treesData.map((tree, index) => {
+                        if (typeof tree === 'object' && tree !== null) {
+                            return tree;
+                        } else {
+                            return createNewTree(index);
+                        }
+                    });
+                    
+                    // Если деревьев нет, добавляем одно
+                    if (gameData.treesData.length === 0) {
+                        gameData.treesData.push(createNewTree(0));
+                    }
+                    
+                    // Корректируем количество деревьев
+                    gameData.trees = gameData.treesData.length;
+                    
+                    showNotification('Игра загружена!');
+                } catch (e) {
+                    console.error('Ошибка загрузки:', e);
+                    // При ошибке создаем новую игру
+                    gameData.treesData = [createNewTree(0)];
+                }
+            } else {
+                // Начальное дерево
+                gameData.treesData = [createNewTree(0)];
+            }
+        }
+
+        // ========== ЗАПУСК ==========
+        window.onload = init;
+        
+        // Telegram WebApp
+        if (window.Telegram && window.Telegram.WebApp) {
+            Telegram.WebApp.expand();
+            Telegram.WebApp.ready();
+            
+            const user = Telegram.WebApp.initDataUnsafe.user;
+            if (user) {
+                document.getElementById('userName').textContent = user.first_name || 'Фермер';
+            }
+        }
+    </script>
+</body>
+</html>
